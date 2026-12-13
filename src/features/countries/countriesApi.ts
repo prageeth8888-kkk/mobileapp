@@ -1,4 +1,5 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { Platform } from 'react-native';
 import type { ApiCountry, ApiListResponse, CountryDetails, CountrySummary } from './types';
 
 const API_KEY = process.env.EXPO_PUBLIC_RESTCOUNTRIES_KEY;
@@ -18,7 +19,8 @@ function toSummary(country: ApiCountry): CountrySummary {
 export const countriesApi = createApi({
   reducerPath: 'countriesApi',
   baseQuery: fetchBaseQuery({
-    baseUrl: 'https://api.restcountries.com/countries/v5',
+    // In the browser, go through the dev server (see metro.config.js), because the API blocks localhost.
+    baseUrl: Platform.OS === 'web' ? '/restcountries' : 'https://api.restcountries.com/countries/v5',
     prepareHeaders: (headers) => {
       if (API_KEY) headers.set('Authorization', `Bearer ${API_KEY}`);
       return headers;
