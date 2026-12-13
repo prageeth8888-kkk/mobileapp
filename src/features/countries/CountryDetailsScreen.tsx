@@ -1,8 +1,11 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Button } from '../../components/Button';
 import { StatusView } from '../../components/StatusView';
 import type { HomeStackParamList } from '../../navigation/types';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { colors, fontSize, spacing } from '../../theme/theme';
+import { toggleFavourite } from '../favourites/favouritesSlice';
 import { getApiErrorMessage, useGetCountryQuery } from './countriesApi';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'CountryDetails'>;
@@ -10,6 +13,8 @@ type Props = NativeStackScreenProps<HomeStackParamList, 'CountryDetails'>;
 export function CountryDetailsScreen({ route }: Props) {
   const { code } = route.params; // only the code is passed in; we fetch the rest
   const { data: country, isLoading, error, refetch } = useGetCountryQuery(code);
+  const dispatch = useAppDispatch();
+  const isFavourite = useAppSelector((state) => state.favourites.items.some((c) => c.code === code));
 
   if (isLoading) return <StatusView type="loading" />;
   if (error) return <StatusView type="error" message={getApiErrorMessage(error)} onRetry={refetch} />;
@@ -25,6 +30,22 @@ export function CountryDetailsScreen({ route }: Props) {
         <Row label="Region" value={country.region} />
         <Row label="Population" value={country.population.toLocaleString()} />
       </View>
+
+      <Button
+        title={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
+        icon="heart"
+        variant={isFavourite ? 'outline' : 'primary'}
+        onPress={() =>
+          dispatch(
+            toggleFavourite({
+              code: country.code,
+              name: country.name,
+              flag: country.flag,
+              region: country.region,
+            }),
+          )
+        }
+      />
     </ScrollView>
   );
 }

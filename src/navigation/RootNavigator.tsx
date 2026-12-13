@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { sessionRestored } from '../features/auth/authSlice';
 import { loadSession } from '../features/auth/session';
+import { startFavouritesSync } from '../store';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { colors } from '../theme/theme';
 import { AuthStack } from './AuthStack';
@@ -12,8 +13,9 @@ export function RootNavigator() {
   const dispatch = useAppDispatch();
   const { token, restored } = useAppSelector((state) => state.auth);
 
-  // On startup, check if a token was saved last time.
+  // On startup, load saved favourites and check if a token was saved last time.
   useEffect(() => {
+    startFavouritesSync();
     loadSession().then((session) => dispatch(sessionRestored(session)));
   }, [dispatch]);
 
