@@ -37,7 +37,8 @@ export const countriesApi = createApi({
           if (result.error) return { error: result.error };
 
           const countries = (result.data as ApiListResponse).data.objects;
-          all.push(...countries.map(toSummary));
+          // A few places (e.g. Abkhazia) have no 3-letter code, so Details can't open them: skip those.
+          all.push(...countries.filter((c) => c.codes.alpha_3).map(toSummary));
           if (countries.length < MAX_PER_REQUEST) break; // last block reached
         }
         return { data: all };
