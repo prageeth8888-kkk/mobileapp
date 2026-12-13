@@ -19,6 +19,8 @@ A small React Native app (Expo + TypeScript). Users log in, browse countries, op
    ```
 5. Log in with the demo account **emilys / emilyspass**.
 
+To try it in a browser instead, press `w` after `npx expo start` (or run `npx expo start --web`). For this to work, add `localhost` to your key's allowed origins at [restcountries.com/api-keys](https://restcountries.com/api-keys). On web the token is kept in `localStorage`, because SecureStore only exists on phones. Web is for local testing only.
+
 Other commands:
 
 ```bash
